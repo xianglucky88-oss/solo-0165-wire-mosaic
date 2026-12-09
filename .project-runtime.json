@@ -1,0 +1,36 @@
+{
+  "language": "JavaScript (ESM)",
+  "platform": "Node.js >=20",
+  "project_shape": "library",
+  "source_extensions": [
+    ".js"
+  ],
+  "testing": "deferred",
+  "build_command": "npm run build",
+  "workflow_checks": [
+    {
+      "workflow_id": "boundaries",
+      "command": "node examples/workflows.js boundaries"
+    },
+    {
+      "workflow_id": "interleaved",
+      "command": "node examples/workflows.js interleaved"
+    },
+    {
+      "workflow_id": "cancelled",
+      "command": "node examples/workflows.js cancelled"
+    },
+    {
+      "workflow_id": "rejection",
+      "command": "node examples/workflows.js rejection"
+    },
+    {
+      "workflow_id": "completion",
+      "command": "node examples/workflows.js completion"
+    },
+    {
+      "workflow_id": "iterable",
+      "command": "node examples/workflows.js iterable"
+    }
+  ]
+}

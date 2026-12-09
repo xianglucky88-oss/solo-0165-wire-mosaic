@@ -1,0 +1,345 @@
+{
+  "name": "Wire Mosaic",
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "arguments",
+      "paths": [
+        "src/arguments.js"
+      ],
+      "responsibility": "导出 ArgumentText"
+    },
+    {
+      "id": "commit",
+      "paths": [
+        "src/commit.js"
+      ],
+      "responsibility": "导出 committedArguments"
+    },
+    {
+      "id": "envelope",
+      "paths": [
+        "src/envelope.js"
+      ],
+      "responsibility": "导出 envelope"
+    },
+    {
+      "id": "errors",
+      "paths": [
+        "src/errors.js"
+      ],
+      "responsibility": "导出 WireError"
+    },
+    {
+      "id": "events",
+      "paths": [
+        "src/events.js"
+      ],
+      "responsibility": "导出 output、identity"
+    },
+    {
+      "id": "frame-buffer",
+      "paths": [
+        "src/frame-buffer.js"
+      ],
+      "responsibility": "导出 FrameBuffer"
+    },
+    {
+      "id": "frames",
+      "paths": [
+        "src/frames.js"
+      ],
+      "responsibility": "导出 Frames"
+    },
+    {
+      "id": "identifiers",
+      "paths": [
+        "src/identifiers.js"
+      ],
+      "responsibility": "导出 callId"
+    },
+    {
+      "id": "immutable",
+      "paths": [
+        "src/immutable.js"
+      ],
+      "responsibility": "导出 freezeValue"
+    },
+    {
+      "id": "index",
+      "paths": [
+        "src/index.js"
+      ],
+      "responsibility": "公开 ESM API"
+    },
+    {
+      "id": "iterable",
+      "paths": [
+        "src/iterable.js"
+      ],
+      "responsibility": "导出 consumeTools"
+    },
+    {
+      "id": "json-array",
+      "paths": [
+        "src/json-array.js"
+      ],
+      "responsibility": "导出 readArray"
+    },
+    {
+      "id": "json-cursor",
+      "paths": [
+        "src/json-cursor.js"
+      ],
+      "responsibility": "导出 Cursor"
+    },
+    {
+      "id": "json-document",
+      "paths": [
+        "src/json-document.js"
+      ],
+      "responsibility": "导出 parseDocument、isRecord"
+    },
+    {
+      "id": "json-literal",
+      "paths": [
+        "src/json-literal.js"
+      ],
+      "responsibility": "导出 readLiteral"
+    },
+    {
+      "id": "json-number",
+      "paths": [
+        "src/json-number.js"
+      ],
+      "responsibility": "导出 readNumber"
+    },
+    {
+      "id": "json-object",
+      "paths": [
+        "src/json-object.js"
+      ],
+      "responsibility": "导出 readObject"
+    },
+    {
+      "id": "json-string",
+      "paths": [
+        "src/json-string.js"
+      ],
+      "responsibility": "导出 readString"
+    },
+    {
+      "id": "json-values",
+      "paths": [
+        "src/json-values.js"
+      ],
+      "responsibility": "导出 readValue"
+    },
+    {
+      "id": "limits",
+      "paths": [
+        "src/limits.js"
+      ],
+      "responsibility": "导出 limits"
+    },
+    {
+      "id": "offsets",
+      "paths": [
+        "src/offsets.js"
+      ],
+      "responsibility": "导出 BytePosition"
+    },
+    {
+      "id": "pending",
+      "paths": [
+        "src/pending.js"
+      ],
+      "responsibility": "导出 Pending"
+    },
+    {
+      "id": "protocol",
+      "paths": [
+        "src/protocol.js"
+      ],
+      "responsibility": "导出 dispatch"
+    },
+    {
+      "id": "record",
+      "paths": [
+        "src/record.js"
+      ],
+      "responsibility": "导出 readRecord"
+    },
+    {
+      "id": "sequence",
+      "paths": [
+        "src/sequence.js"
+      ],
+      "responsibility": "导出 Sequence"
+    },
+    {
+      "id": "session",
+      "paths": [
+        "src/session.js"
+      ],
+      "responsibility": "导出 Session"
+    },
+    {
+      "id": "stream",
+      "paths": [
+        "src/stream.js"
+      ],
+      "responsibility": "导出 ToolStream"
+    },
+    {
+      "id": "tool-name",
+      "paths": [
+        "src/tool-name.js"
+      ],
+      "responsibility": "导出 toolName"
+    },
+    {
+      "id": "tool-state",
+      "paths": [
+        "src/tool-state.js"
+      ],
+      "responsibility": "导出 ToolCall"
+    },
+    {
+      "id": "unicode",
+      "paths": [
+        "src/unicode.js"
+      ],
+      "responsibility": "导出 hasUnpairedSurrogate"
+    },
+    {
+      "id": "utf8",
+      "paths": [
+        "src/utf8.js"
+      ],
+      "responsibility": "导出 decodeRecord、utf8Length"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "boundaries",
+      "name": "跨字节读取 Unicode 参数",
+      "module_ids": [
+        "stream",
+        "frames",
+        "utf8",
+        "json-string",
+        "commit"
+      ],
+      "steps": [
+        "逐字节输入 JSON 记录",
+        "校验多字节参数与嵌套值"
+      ],
+      "success": "三种切分生成相同调用事件且保留原 Unicode",
+      "failure": "序列错位或 UTF-8 截断时拒绝交付",
+      "verification": "node examples/workflows.js boundaries",
+      "entry": "node examples/workflows.js boundaries"
+    },
+    {
+      "id": "interleaved",
+      "name": "交错调用与分别提交",
+      "module_ids": [
+        "session",
+        "protocol",
+        "pending",
+        "commit"
+      ],
+      "steps": [
+        "并行打开两个调用",
+        "按独立 ID 收齐并提交"
+      ],
+      "success": "较晚打开的调用可以更早提交",
+      "failure": "会话结束前仍有活动调用即失败",
+      "verification": "node examples/workflows.js interleaved",
+      "entry": "node examples/workflows.js interleaved"
+    },
+    {
+      "id": "cancelled",
+      "name": "取消释放在途额度",
+      "module_ids": [
+        "session",
+        "tool-state",
+        "pending",
+        "limits"
+      ],
+      "steps": [
+        "取消尚未提交的调用",
+        "用同一并发额度接纳下一调用"
+      ],
+      "success": "只提交下一调用",
+      "failure": "取消的半截对象无法成为成功输出",
+      "verification": "node examples/workflows.js cancelled",
+      "entry": "node examples/workflows.js cancelled"
+    },
+    {
+      "id": "rejection",
+      "name": "实参结构与预算检查",
+      "module_ids": [
+        "arguments",
+        "json-document",
+        "json-object",
+        "limits"
+      ],
+      "steps": [
+        "聚合单个调用的增量",
+        "检查键唯一性、深度和参数字节数"
+      ],
+      "success": "合法对象完成后才发布",
+      "failure": "重复键、过深对象和超预算分别触发错误",
+      "verification": "node examples/workflows.js rejection",
+      "entry": "node examples/workflows.js rejection"
+    },
+    {
+      "id": "completion",
+      "name": "区分结束故障类型",
+      "module_ids": [
+        "stream",
+        "frames",
+        "sequence",
+        "session"
+      ],
+      "steps": [
+        "读取到流尾",
+        "核对帧完整性、序号和会话状态"
+      ],
+      "success": "合法 end 之后正常完成",
+      "failure": "开放调用、截断帧、编码错误和跳号有不同错误码",
+      "verification": "node examples/workflows.js completion",
+      "entry": "node examples/workflows.js completion"
+    },
+    {
+      "id": "iterable",
+      "name": "从可迭代来源消费",
+      "module_ids": [
+        "iterable",
+        "stream",
+        "events",
+        "session"
+      ],
+      "steps": [
+        "逐块拉取来源",
+        "交付协议事件并完成会话"
+      ],
+      "success": "最后事件为 end",
+      "failure": "不完整会话由相同会话规则拒绝",
+      "verification": "node examples/workflows.js iterable",
+      "entry": "node examples/workflows.js iterable"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "两类字节边界、调用生命周期与帧诊断",
+      "跨字节读取 Unicode 参数",
+      "交错调用与分别提交",
+      "取消释放在途额度",
+      "实参结构与预算检查",
+      "区分结束故障类型",
+      "从可迭代来源消费"
+    ]
+  }
+}
