@@ -8,6 +8,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "node --input-type=module -e \"await import('./src/index.js')\""
+    "build": "node --input-type=module -e \"await import('./src/index.js')\"",
+    "test": "node --test"
   }
 }

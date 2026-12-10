@@ -18,5 +18,10 @@ export class Pending {
   }
   close(id) { this.#live.delete(id); }
   ids() { return [...this.#live.keys()]; }
+  calls() { return [...this.#live.values()]; }
+  // Release the shared argument-quota reservations of every live call.
+  releaseArguments() {
+    for (const call of this.#live.values()) call.arguments.releaseReservation();
+  }
   clear() { this.#live.clear(); this.#seen.clear(); }
 }

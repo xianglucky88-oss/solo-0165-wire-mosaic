@@ -8,6 +8,11 @@
 - open 绑定 id 和 tool，delta 追加字符串 text，commit 要求完整 JSON 对象，cancel 丢弃未完成参数。end 要求活动调用已全部结束。
 - 读入记录时先按字节切帧，再做严格 UTF-8 和 JSON 解码；提交参数时核对转义、深度、重复键及参数字节预算。
 - 回调获得冻结事件；delta 暂存，成功的 commit 发布不可变 arguments。验证失败后流进入 failed；此前交付的事件保持有效。
+- 同一条推理连接可交错承载多路工具会话：记录在信封前部携带 `session` 归属标识（兼容 `sessionId`/`sid`/`route`/`routeId`/`channel`/`lane` 别名），接收器在收齐正文前即从帧前缀恢复归属，且该恢复与字节切分无关。
+- 每路会话独立推进：各自维护序号与调用生命周期，调用 id 命名空间按路隔离（不同路可复用同一 id）。所有路共同使用调用方给定的 `arguments` 在途参数字节额度；字节在 delta 聚合时预留，在 commit、cancel 或该路失败拆除时释放。
+- 归属明确的记录即使触发帧长或参数额度上限，也只终结所属路：该路在途调用与额度被释放，接收器按连接顺序向回调交付冻结的 `{ type:'error', session, code, message, byte, record, ... }` 故障事件（`byte` 为原流绝对字节位置、`record` 为连接帧序号），连接与其余路继续推进并可正常 finish。
+- 始终无法确定归属的坏记录（缺少有效 session、session 非法、或帧前缀不足以恢复归属）按连接故障处理：以 WireError 抛出且 ToolStream 进入 failed，后续 push 得到 STREAM_STATE。
+- 无 session 标识的记录继续走单一默认会话，保持既有协议的全部事件形状与错误语义；连接上事件与故障的顺序只由帧序决定，不随字节切分方式改变。
 
 ## 公开接口
 
@@ -50,3 +55,11 @@
 逐块拉取来源，接着交付协议事件并完成会话。最后事件为 end。不完整会话由相同会话规则拒绝。
 
 `node examples/workflows.js iterable`
+
+### 多路会话交错与故障隔离
+
+同一连接交错两路以上带 `session` 的工具会话，各路按自己的序号与 ID 独立打开、增量、提交，较晚打开的路可以更早提交；各路共享 `arguments` 在途参数额度。一路因参数超额度或归属明确的超长记录失败时，只收到该路的冻结故障事件（含原流 byte/record 位置），其额度释放后其余路继续交付；无法确定归属的坏记录作为连接故障抛出。任意字节切分下事件与故障顺序一致。
+
+`node examples/workflows.js multiplex`
+
+`node --test`

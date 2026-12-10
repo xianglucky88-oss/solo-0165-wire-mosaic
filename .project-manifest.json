@@ -218,6 +218,20 @@
         "src/utf8.js"
       ],
       "responsibility": "导出 decodeRecord、utf8Length"
+    },
+    {
+      "id": "route-header",
+      "paths": [
+        "src/route-header.js"
+      ],
+      "responsibility": "导出 readRouteHeader、SESSION_KEYS"
+    },
+    {
+      "id": "quota",
+      "paths": [
+        "src/quota.js"
+      ],
+      "responsibility": "导出 InFlightQuota"
     }
   ],
   "workflows": [
@@ -329,6 +343,28 @@
       "failure": "不完整会话由相同会话规则拒绝",
       "verification": "node examples/workflows.js iterable",
       "entry": "node examples/workflows.js iterable"
+    },
+    {
+      "id": "multiplex",
+      "name": "多路会话交错与故障隔离",
+      "module_ids": [
+        "stream",
+        "frames",
+        "route-header",
+        "session",
+        "pending",
+        "quota",
+        "arguments"
+      ],
+      "steps": [
+        "同一连接交错多路带 session 标识的记录，各路独立推进",
+        "共享在途参数额度，归属明确的故障只终结该路并释放额度",
+        "无法确定归属的坏记录作为连接故障，顺序不随字节切分改变"
+      ],
+      "success": "各路事件按帧序交付且跨切分一致，故障路之外的会话继续完成",
+      "failure": "归属不明的坏记录抛出连接故障并使流 failed",
+      "verification": "node examples/workflows.js multiplex",
+      "entry": "node examples/workflows.js multiplex"
     }
   ],
   "complexity": {
@@ -339,7 +375,9 @@
       "取消释放在途额度",
       "实参结构与预算检查",
       "区分结束故障类型",
-      "从可迭代来源消费"
+      "从可迭代来源消费",
+      "多路会话复用连接、归属前置与故障隔离",
+      "跨路共享在途参数额度与切分无关顺序"
     ]
   }
 }

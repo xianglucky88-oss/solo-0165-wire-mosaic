@@ -15,4 +15,10 @@ export class FrameBuffer {
     this.length = 0;
     return contents;
   }
+  // Discard the partially accumulated frame (used after an overflow fault so
+  // the pump can resynchronize at the next LF).
+  reset() {
+    this.#pieces = [];
+    this.length = 0;
+  }
 }

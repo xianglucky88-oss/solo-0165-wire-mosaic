@@ -31,6 +31,10 @@
     {
       "workflow_id": "iterable",
       "command": "node examples/workflows.js iterable"
+    },
+    {
+      "workflow_id": "multiplex",
+      "command": "node examples/workflows.js multiplex"
     }
   ]
 }
