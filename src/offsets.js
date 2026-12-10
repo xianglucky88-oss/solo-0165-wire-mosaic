@@ -11,4 +11,14 @@ export class BytePosition {
     return location;
   }
   current() { return { byte: this.start, record: this.record }; }
+  snapshot() {
+    return { read: this.read, start: this.start, record: this.record };
+  }
+  static restore(state) {
+    const position = new BytePosition();
+    position.read = state.read;
+    position.start = state.start;
+    position.record = state.record;
+    return position;
+  }
 }

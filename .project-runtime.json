@@ -31,6 +31,10 @@
     {
       "workflow_id": "iterable",
       "command": "node examples/workflows.js iterable"
+    },
+    {
+      "workflow_id": "handoff",
+      "command": "node examples/workflows.js handoff"
     }
   ]
 }

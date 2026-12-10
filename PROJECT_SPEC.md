@@ -8,10 +8,12 @@
 - open 绑定 id 和 tool，delta 追加字符串 text，commit 要求完整 JSON 对象，cancel 丢弃未完成参数。end 要求活动调用已全部结束。
 - 读入记录时先按字节切帧，再做严格 UTF-8 和 JSON 解码；提交参数时核对转义、深度、重复键及参数字节预算。
 - 回调获得冻结事件；delta 暂存，成功的 commit 发布不可变 arguments。验证失败后流进入 failed；此前交付的事件保持有效。
+- 每次 push 返回后可调用 handoff 取得纯对象会话资料，交由另一进程以 ToolStream.resume 接手；资料中的半帧字节、字节偏移、序号、结束标志、在途调用与限额足以无重放续接，体积不随已完成调用的历史参数量累积。
+- 交接后旧流进入 handed-off 并拒绝再次 push；新流沿用 streamId，WireError.details 始终携带 streamId 与原流绝对字节位置。
 
 ## 公开接口
 
-`ToolStream`, `consumeTools`, `WireError`
+`ToolStream`（含 `handoff`、静态 `resume`、`streamId`）, `consumeTools`, `WireError`
 
 ## 运行场景
 
@@ -50,3 +52,9 @@
 逐块拉取来源，接着交付协议事件并完成会话。最后事件为 end。不完整会话由相同会话规则拒绝。
 
 `node examples/workflows.js iterable`
+
+### 半条记录上的进程交接
+
+在任意字节切分点交接会话，包括落在多字节 UTF-8 字符和半条 NDJSON 记录中间的情形。接手进程产出与单进程解码完全一致且不重复的事件，沿用原 streamId、序号、在途调用与限额；交接资料在完成大量调用后体积保持有界。
+
+`node examples/workflows.js handoff`

@@ -19,4 +19,18 @@ export class Session {
   finish() {
     if (!this.#ended) throw new WireError('MISSING_END', 'Session end is missing', { open: this.pending.ids() });
   }
+  snapshot() {
+    return {
+      ended: this.#ended,
+      sequence: this.#sequence.snapshot(),
+      pending: this.pending.snapshot(),
+    };
+  }
+  static restore(state, limits) {
+    const session = new Session(limits);
+    session.#ended = state.ended === true;
+    session.#sequence = Sequence.restore(state.sequence);
+    session.pending = Pending.restore(state.pending, limits);
+    return session;
+  }
 }

@@ -1,6 +1,7 @@
 import { FrameBuffer } from './frame-buffer.js';
 import { BytePosition } from './offsets.js';
 import { WireError } from './errors.js';
+
 export class Frames {
   #position = new BytePosition();
   constructor(capacity) { this.buffer = new FrameBuffer(capacity); }
@@ -21,5 +22,18 @@ export class Frames {
   }
   finish() {
     if (this.buffer.length) throw new WireError('TRUNCATED_FRAME', 'Final newline missing', this.#position.current());
+  }
+  snapshot() {
+    return {
+      capacity: this.buffer.max,
+      position: this.#position.snapshot(),
+      buffer: this.buffer.snapshot(),
+    };
+  }
+  static restore(state) {
+    const frames = new Frames(state.capacity);
+    frames.#position = BytePosition.restore(state.position);
+    frames.buffer = FrameBuffer.restore(state.buffer);
+    return frames;
   }
 }

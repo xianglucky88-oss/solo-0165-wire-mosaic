@@ -329,6 +329,29 @@
       "failure": "不完整会话由相同会话规则拒绝",
       "verification": "node examples/workflows.js iterable",
       "entry": "node examples/workflows.js iterable"
+    },
+    {
+      "id": "handoff",
+      "name": "半条记录上的进程交接",
+      "module_ids": [
+        "stream",
+        "frames",
+        "frame-buffer",
+        "session",
+        "pending",
+        "sequence",
+        "tool-state",
+        "arguments",
+        "offsets"
+      ],
+      "steps": [
+        "在 push 边界序列化会话资料并标记旧流 handed-off",
+        "另一进程用 resume 恢复半帧字节、序号、在途调用与限额后续接"
+      ],
+      "success": "事件次序与单进程一致且不重复，交接资料体积不随历史参数量累积",
+      "failure": "旧流重复投递或损坏资料被拒绝，后续故障仍携带原 streamId 与字节位置",
+      "verification": "node examples/workflows.js handoff",
+      "entry": "node examples/workflows.js handoff"
     }
   ],
   "complexity": {
@@ -339,7 +362,8 @@
       "取消释放在途额度",
       "实参结构与预算检查",
       "区分结束故障类型",
-      "从可迭代来源消费"
+      "从可迭代来源消费",
+      "半条记录上的有界进程交接"
     ]
   }
 }

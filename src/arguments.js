@@ -11,5 +11,14 @@ export class ArgumentText {
     if (bytes) this.#parts.push(text);
     this.bytes += bytes;
   }
-  snapshot() { return this.#parts.join(''); }
+  text() { return this.#parts.join(''); }
+  snapshot() { return { max: this.max, bytes: this.bytes, text: this.text() }; }
+  static restore(state) {
+    const text = new ArgumentText(state.max);
+    if (typeof state.text !== 'string' || utf8Length(state.text) !== state.bytes) {
+      throw new WireError('HANDOFF', 'Argument text length mismatch');
+    }
+    if (state.bytes) text.add(state.text);
+    return text;
+  }
 }
