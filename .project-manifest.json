@@ -218,6 +218,27 @@
         "src/utf8.js"
       ],
       "responsibility": "导出 decodeRecord、utf8Length"
+    },
+    {
+      "id": "subscriptions",
+      "paths": [
+        "src/subscriptions.js"
+      ],
+      "responsibility": "导出 compileSubscriptions、SubscriptionBook、parsePath"
+    },
+    {
+      "id": "selection-trie",
+      "paths": [
+        "src/selection-trie.js"
+      ],
+      "responsibility": "导出 buildTrie、trieChild"
+    },
+    {
+      "id": "selective-parser",
+      "paths": [
+        "src/selective-parser.js"
+      ],
+      "responsibility": "导出 SelectiveText"
     }
   ],
   "workflows": [
@@ -329,6 +350,42 @@
       "failure": "不完整会话由相同会话规则拒绝",
       "verification": "node examples/workflows.js iterable",
       "entry": "node examples/workflows.js iterable"
+    },
+    {
+      "id": "subscriptions",
+      "name": "按工具订阅参数路径",
+      "module_ids": [
+        "subscriptions",
+        "selection-trie",
+        "selective-parser",
+        "protocol",
+        "commit"
+      ],
+      "steps": [
+        "声明每个工具的订阅路径",
+        "成功提交后取得不可变值或缺失状态"
+      ],
+      "success": "每条订阅路径独立可取，未订阅工具仍交付完整参数",
+      "failure": "取消或失败的调用不交付参数",
+      "verification": "node examples/workflows.js subscriptions",
+      "entry": "node examples/workflows.js subscriptions"
+    },
+    {
+      "id": "selectionMemory",
+      "name": "未选数据增长下的内存稳定",
+      "module_ids": [
+        "selective-parser",
+        "selection-trie",
+        "stream"
+      ],
+      "steps": [
+        "固定帧与并发，拉长未选字符串并追加未选数组元素",
+        "核对选中结果与留存内存"
+      ],
+      "success": "选中结果不变且额外内存保持稳定",
+      "failure": "接收器随未选载荷线性留存",
+      "verification": "node examples/workflows.js selectionMemory",
+      "entry": "node examples/workflows.js selectionMemory"
     }
   ],
   "complexity": {
@@ -339,7 +396,9 @@
       "取消释放在途额度",
       "实参结构与预算检查",
       "区分结束故障类型",
-      "从可迭代来源消费"
+      "从可迭代来源消费",
+      "按工具订阅参数路径与选择性流式解析",
+      "未选数据增长下的内存稳定"
     ]
   }
 }

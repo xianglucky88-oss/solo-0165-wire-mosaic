@@ -13,7 +13,9 @@ export function dispatch(packet, pending, limits) {
   if (!['open', 'delta', 'commit', 'cancel'].includes(packet.type)) throw new WireError('EVENT_TYPE', 'Unknown event type');
   const id = callId(packet.id);
   if (packet.type === 'open') {
-    const call = new ToolCall(id, toolName(packet.tool), limits.arguments);
+    const name = toolName(packet.tool);
+    const plan = limits.subscriptions.planFor(name);
+    const call = new ToolCall(id, name, limits.arguments, limits.depth, plan);
     pending.begin(call);
     return output('open', packet.seq, identity(call));
   }
@@ -23,7 +25,11 @@ export function dispatch(packet, pending, limits) {
     return undefined;
   }
   const fields = identity(call);
-  if (packet.type === 'commit') fields.arguments = committedArguments(call, limits.depth);
+  if (packet.type === 'commit') {
+    const result = committedArguments(call, limits.depth);
+    if (call.selective) fields.selections = result;
+    else fields.arguments = result;
+  }
   pending.close(id);
   return output(packet.type, packet.seq, fields);
 }

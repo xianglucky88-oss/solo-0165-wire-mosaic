@@ -31,6 +31,14 @@
     {
       "workflow_id": "iterable",
       "command": "node examples/workflows.js iterable"
+    },
+    {
+      "workflow_id": "subscriptions",
+      "command": "node examples/workflows.js subscriptions"
+    },
+    {
+      "workflow_id": "selectionMemory",
+      "command": "node examples/workflows.js selectionMemory"
     }
   ]
 }

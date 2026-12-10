@@ -32,3 +32,6 @@ coverage/
 # Local editor and OS files
 .DS_Store
 *.swp
+
+# Local scratch verification scripts
+scratch/

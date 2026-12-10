@@ -54,5 +54,46 @@ const demos = {
     assert.equal(out.at(-1).type,'end');
     return out;
   },
+  subscriptions() {
+    const opts = { subscriptions: { 'lab.classify': ['picked.id', 'picked.meta', 'skip.deep', 'gone'] } };
+    const payload = '{"picked":{"id":7,"meta":"ok"},"skip":{"deep":"ignored","blob":"x"},"note":null}';
+    const out = read(encode([open(), ...payload.match(/[\s\S]{1,3}/g).map(t => delta(t)), commit(), end]), [1], opts);
+    const c = out.find(e => e.type === 'commit');
+    assert.equal(c.arguments, undefined);
+    assert.deepEqual(c.selections, [
+      { path: 'picked.id', state: 'value', value: 7 },
+      { path: 'picked.meta', state: 'value', value: 'ok' },
+      { path: 'skip.deep', state: 'value', value: 'ignored' },
+      { path: 'gone', state: 'missing' },
+    ]);
+    assert.ok(Object.isFrozen(c.selections[0]) && Object.isFrozen(c.selections[0].value));
+    // a tool without subscriptions still receives full arguments on the same connection
+    const full = read(encode([
+      { type: 'open', id: 'q', tool: 'other.tool' }, delta('{"a":1}', 'q'), { type: 'commit', id: 'q' }, end,
+    ]), [4], opts);
+    assert.equal(full.find(e => e.type === 'commit').selections, undefined);
+    assert.equal(full.find(e => e.type === 'commit').arguments.a, 1);
+    return out;
+  },
+  selectionMemory() {
+    const opts = { subscriptions: { 'lab.classify': ['picked.id'] }, arguments: 1 << 28 };
+    const feed = count => {
+      const events = [];
+      const stream = new ToolStream(opts, event => events.push(event));
+      const text = JSON.stringify({ picked: { id: 9 }, items: Array.from({ length: count }, (_, i) => ({ i, tag: 'bounded-xx' })) });
+      const packets = [open()];
+      for (let i = 0; i < text.length; i += 2048) packets.push(delta(text.slice(i, i + 2048)));
+      packets.push(commit(), end);
+      const bytes = encode(packets);
+      for (let i = 0; i < bytes.length; i += 512) stream.push(bytes.subarray(i, i + 512));
+      stream.finish();
+      return events.find(e => e.type === 'commit').selections;
+    };
+    const small = feed(100);
+    const large = feed(200000);
+    assert.deepEqual(small, large);
+    assert.deepEqual(large, [{ path: 'picked.id', state: 'value', value: 9 }]);
+    return 'selected result identical while unselected array grew 2000x';
+  },
 };
 console.log(JSON.stringify(await demos[process.argv[2]]()));
