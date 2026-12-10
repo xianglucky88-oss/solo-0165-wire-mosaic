@@ -1,9 +1,23 @@
+# Dependencies
 node_modules/
+
+# Build output and caches
+build/
 dist/
+out/
+*.tsbuildinfo
+*.o
+*.obj
+*.node
+.cache/
+.eslintcache
+
+# Coverage and logs
 coverage/
 .nyc_output/
 *.log
-.DS_Store
+
+# Local environment
 .env
 .env.*
 .envrc
@@ -12,3 +26,9 @@ coverage/
 !.env.sample
 !.env.template
 !.env.*.example
+!.env.*.sample
+!.env.*.template
+
+# Local editor and OS files
+.DS_Store
+*.swp
