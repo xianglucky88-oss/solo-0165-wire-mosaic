@@ -6,12 +6,17 @@ import { WireError } from './errors.js';
 export class Session {
   #sequence = new Sequence();
   #ended = false;
-  constructor(limits) { this.limits = limits; this.pending = new Pending(limits); }
+  #features;
+  constructor(limits, features = {}) {
+    this.limits = limits;
+    this.#features = features;
+    this.pending = new Pending(limits);
+  }
   accept(value) {
     if (this.#ended) throw new WireError('AFTER_END', 'Event received after session end');
     const packet = envelope(value);
     this.#sequence.expect(packet.seq);
-    const event = dispatch(packet, this.pending, this.limits);
+    const event = dispatch(packet, this.pending, this.limits, this.#features);
     this.#sequence.advance();
     this.#ended = packet.type === 'end';
     return event;

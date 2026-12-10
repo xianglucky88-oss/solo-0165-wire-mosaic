@@ -3,18 +3,22 @@ import { limits } from './limits.js';
 import { Session } from './session.js';
 import { readRecord } from './record.js';
 import { WireError } from './errors.js';
+import { resolveWarningOptions } from './warnings.js';
 export class ToolStream {
   #status = 'reading';
   #onEvent;
+  #onWarning;
   #frames;
   #session;
   #limits;
-  constructor(options = {}, onEvent = () => {}) {
+  constructor(options = {}, onEvent = () => {}, onWarning = undefined) {
     if (typeof onEvent !== 'function') throw new TypeError('Expected event callback');
     this.#limits = limits(options);
+    const warnings = resolveWarningOptions(options, onWarning);
     this.#onEvent = onEvent;
+    this.#onWarning = warnings.onWarning;
     this.#frames = new Frames(this.#limits.frame);
-    this.#session = new Session(this.#limits);
+    this.#session = new Session(this.#limits, { duplicateKeys: warnings.duplicateKeys });
   }
   get status() { return this.#status; }
   #perform(action, next) {
@@ -27,7 +31,10 @@ export class ToolStream {
     this.#perform(() => {
       for (const frame of this.#frames.push(data)) {
         const result = readRecord(frame, this.#session, this.#limits.depth);
-        if (result) this.#onEvent(result);
+        if (result) {
+          this.#onEvent(result);
+          if (result.type === 'duplicate-key' && this.#onWarning) this.#onWarning(result);
+        }
       }
     }, 'reading');
   }
